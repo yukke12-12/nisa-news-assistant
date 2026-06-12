@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC2026 BETTING SIM | ワールドカップ ベッティングシミュレーター</title>
+<style>
+/* ============================================================
+   ワールドカップ2026 ベッティングシミュレーター
+   デザイン: DAZN風 黒背景 × 金・赤・青アクセント
+   ============================================================ */
+:root{
+  --bg:#08090c;            /* ベース背景(ほぼ黒) */
+  --bg2:#101218;           /* カード背景 */
+  --bg3:#181b24;           /* カード背景(明るめ) */
+  --line:#262a36;          /* 枠線 */
+  --txt:#f4f5f7;           /* 基本文字色(白) */
+  --txt2:#9aa1b0;          /* サブ文字色 */
+  --gold:#f5c542;          /* 金 */
+  --gold2:#b8860b;
+  --red:#e8113c;           /* 赤(DAZN風) */
+  --blue:#3d7bff;          /* 青 */
+  --green:#28d17c;         /* 勝ち/お得 */
+  --grad-gold:linear-gradient(135deg,#f5c542 0%,#e09a1f 100%);
+  --grad-red:linear-gradient(135deg,#ff2d55 0%,#b3001b 100%);
+  --grad-blue:linear-gradient(135deg,#4d8aff 0%,#1f3fb3 100%);
+  --grad-card:linear-gradient(160deg,#14171f 0%,#0c0e13 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  min-height:100vh;
+  /* 背景にうっすらスタジアム照明風のグラデーション */
+  background-image:
+    radial-gradient(1200px 500px at 80% -10%, rgba(61,123,255,.12), transparent 60%),
+    radial-gradient(1000px 450px at 10% -10%, rgba(232,17,60,.10), transparent 60%);
+  background-attachment:fixed;
+}
+/* ---------- ヘッダー / ナビ ---------- */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(8,9,12,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.head-inner{max-width:1200px;margin:0 auto;padding:14px 16px 0;}
+.logo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.logo h1{
+  font-size:1.35rem;font-weight:900;letter-spacing:.06em;font-style:italic;
+  background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.logo span{font-size:.7rem;color:var(--txt2);letter-spacing:.2em}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav button{
+  flex:1;min-width:90px;padding:11px 14px;border:none;cursor:pointer;
+  background:transparent;color:var(--txt2);font-weight:700;font-size:.85rem;
+  border-bottom:3px solid transparent;letter-spacing:.05em;white-space:nowrap;
+  transition:color .2s,border-color .2s;
+}
+nav button:hover{color:var(--txt)}
+nav button.active{color:var(--gold);border-bottom-color:var(--gold)}
+/* ---------- レイアウト共通 ---------- */
+main{max-width:1200px;margin:0 auto;padding:20px 14px 80px}
+.view{display:none;animation:fadein .25s ease}
+.view.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{
+  font-size:1.1rem;font-weight:900;letter-spacing:.08em;margin:26px 0 14px;
+  display:flex;align-items:center;gap:10px;font-style:italic;
+}
+h2.sec::before{content:"";width:5px;height:20px;background:var(--grad-red);border-radius:3px}
+.card{
+  background:var(--grad-card);border:1px solid var(--line);border-radius:14px;
+  padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.note{font-size:.72rem;color:var(--txt2);line-height:1.6}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.65rem;font-weight:700;letter-spacing:.05em}
+.badge.gold{background:rgba(245,197,66,.15);color:var(--gold);border:1px solid rgba(245,197,66,.4)}
+.badge.red{background:rgba(232,17,60,.15);color:#ff5f7e;border:1px solid rgba(232,17,60,.45)}
+.badge.blue{background:rgba(61,123,255,.15);color:#7aa5ff;border:1px solid rgba(61,123,255,.45)}
+.badge.green{background:rgba(40,209,124,.13);color:var(--green);border:1px solid rgba(40,209,124,.4)}
+.btn{
+  display:inline-block;border:none;cursor:pointer;border-radius:9px;
+  font-weight:800;letter-spacing:.04em;color:#fff;padding:9px 16px;font-size:.8rem;
+  transition:transform .12s,filter .15s;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.96)}
+.btn-red{background:var(--grad-red)}
+.btn-blue{background:var(--grad-blue)}
+.btn-gold{background:var(--grad-gold);color:#1a1300}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt2)}
+.btn-ghost:hover{color:var(--txt);border-color:var(--txt2)}
+.btn-sm{padding:6px 11px;font-size:.72rem}
+input,select,textarea{
+  background:#0d0f15;border:1px solid var(--line);color:var(--txt);
+  border-radius:8px;padding:8px 10px;font-size:.85rem;outline:none;font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input[type=number]{width:80px;text-align:center}
+/* ---------- グループ / 試合 ---------- */
+.group-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.group-tabs button{
+  padding:8px 0;width:44px;border-radius:8px;border:1px solid var(--line);cursor:pointer;
+  background:var(--bg2);color:var(--txt2);font-weight:800;font-size:.85rem;transition:.15s;
+}
+.group-tabs button.active{background:var(--grad-gold);color:#1a1300;border-color:transparent}
+.group-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.group-grid{grid-template-columns:1fr}}
+.match-row{
+  display:flex;align-items:center;gap:8px;padding:10px 6px;
+  border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.match-row:last-child{border-bottom:none}
+.match-team{flex:1;min-width:90px;font-weight:700;font-size:.85rem}
+.match-team.right{text-align:right}
+.match-team .rk{display:block;font-size:.62rem;color:var(--txt2);font-weight:400}
+.match-mid{display:flex;align-items:center;gap:5px}
+.score-in{width:42px;padding:6px 2px;font-weight:800}
+.match-done .score-in{border-color:rgba(245,197,66,.5);color:var(--gold)}
+/* 勝ち点表 */
+table.standings{width:100%;border-collapse:collapse;font-size:.78rem}
+table.standings th{color:var(--txt2);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+table.standings td{padding:7px 4px;text-align:center;border-bottom:1px solid rgba(38,42,54,.5)}
+table.standings td.tname{text-align:left;font-weight:700}
+table.standings tr.q1 td{background:rgba(245,197,66,.07)}
+table.standings tr.q2 td{background:rgba(61,123,255,.07)}
+table.standings td.pts{color:var(--gold);font-weight:900}
+/* ---------- ブラケット ---------- */
+.bracket-wrap{overflow-x:auto;padding-bottom:10px}
+.bracket{display:flex;gap:18px;min-width:1080px}
+.b-round{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
+.b-round h3{font-size:.72rem;color:var(--gold);letter-spacing:.12em;text-align:center;font-weight:800}
+.b-match{
+  background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;font-size:.72rem;
+}
+.b-match .b-team{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 2px}
+.b-match .b-team.winner{color:var(--gold);font-weight:800}
+.b-match input{width:34px;padding:3px 2px;font-size:.72rem;text-align:center}
+.b-match select{font-size:.68rem;padding:3px 4px;max-width:110px}
+.b-final{border:1px solid rgba(245,197,66,.55);box-shadow:0 0 18px rgba(245,197,66,.18)}
+.champ{
+  text-align:center;margin-top:14px;padding:14px;border-radius:12px;
+  background:var(--grad-gold);color:#1a1300;font-weight:900;font-size:1rem;letter-spacing:.08em;
+}
+/* ---------- AI予想 ---------- */
+.prob-bar{display:flex;height:34px;border-radius:9px;overflow:hidden;font-size:.72rem;font-weight:800;margin:10px 0}
+.prob-bar div{display:flex;align-items:center;justify-content:center;min-width:34px;white-space:nowrap}
+.prob-a{background:var(--grad-blue)}
+.prob-d{background:#3a3f4d;color:#cfd4df}
+.prob-b{background:var(--grad-red)}
+.pred-score{
+  text-align:center;font-size:2.4rem;font-weight:900;font-style:italic;letter-spacing:.05em;
+  background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;
+  margin:6px 0;
+}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:860px){.ai-grid{grid-template-columns:1fr}}
+.h2h-item{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid rgba(38,42,54,.5);font-size:.78rem}
+.player-card{
+  display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(38,42,54,.5);
+}
+.player-card:last-child{border-bottom:none}
+.player-pos{
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;font-weight:900;flex-shrink:0;
+}
+.pos-FW{background:rgba(232,17,60,.18);color:#ff5f7e;border:1px solid rgba(232,17,60,.5)}
+.pos-MF{background:rgba(40,209,124,.14);color:var(--green);border:1px solid rgba(40,209,124,.45)}
+.pos-DF{background:rgba(61,123,255,.15);color:#7aa5ff;border:1px solid rgba(61,123,255,.5)}
+.pos-GK{background:rgba(245,197,66,.14);color:var(--gold);border:1px solid rgba(245,197,66,.45)}
+.player-card .pname{font-weight:800;font-size:.84rem}
+.player-card .pdesc{font-size:.7rem;color:var(--txt2)}
+.ai-comment{
+  margin-top:16px;padding:14px;border-radius:10px;font-size:.85rem;line-height:1.8;
+  background:rgba(245,197,66,.06);border:1px solid rgba(245,197,66,.3);
+}
+.ai-comment b{color:var(--gold)}
+/* ---------- 計算機 ---------- */
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media(max-width:860px){.calc-grid{grid-template-columns:1fr}}
+.calc-card{
+  border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2);
+  cursor:pointer;transition:border-color .15s,box-shadow .15s;position:relative;
+}
+.calc-card.selected{border-color:var(--gold);box-shadow:0 0 16px rgba(245,197,66,.22)}
+.calc-card.selected::after{
+  content:"選択中";position:absolute;top:-9px;right:10px;background:var(--grad-gold);
+  color:#1a1300;font-size:.6rem;font-weight:900;padding:2px 9px;border-radius:99px;
+}
+.calc-card h4{font-size:.85rem;margin-bottom:8px}
+.calc-line{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:.78rem;color:var(--txt2)}
+.calc-line .v{color:var(--txt);font-weight:800;font-size:.9rem}
+.calc-line .v.gold{color:var(--gold)}
+.calc-line .v.plus{color:var(--green)}
+.calc-line .v.minus{color:#ff5f7e}
+.verdict{margin-top:10px;text-align:center;padding:7px;border-radius:8px;font-weight:900;font-size:.78rem}
+.verdict.good{background:rgba(40,209,124,.13);color:var(--green);border:1px solid rgba(40,209,124,.4)}
+.verdict.bad{background:rgba(232,17,60,.13);color:#ff5f7e;border:1px solid rgba(232,17,60,.4)}
+.verdict.fair{background:rgba(154,161,176,.1);color:var(--txt2);border:1px solid var(--line)}
+/* ---------- 履歴 ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:680px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-box{text-align:center;padding:16px 8px;border-radius:12px;background:var(--grad-card);border:1px solid var(--line)}
+.stat-box .num{font-size:1.6rem;font-weight:900;font-style:italic}
+.stat-box .num.gold{color:var(--gold)}
+.stat-box .num.green{color:var(--green)}
+.stat-box .num.blue{color:#7aa5ff}
+.stat-box .lbl{font-size:.68rem;color:var(--txt2);margin-top:4px}
+.hist-item{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 6px;
+  border-bottom:1px solid var(--line);font-size:.8rem;
+}
+.hist-item .h-main{flex:1;min-width:200px}
+.hist-item .h-match{font-weight:800}
+.hist-item .h-detail{color:var(--txt2);font-size:.72rem;margin-top:3px}
+.empty{padding:30px;text-align:center;color:var(--txt2);font-size:.82rem}
+footer{text-align:center;padding:24px;color:#555c6b;font-size:.68rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="logo">
+      <h1>WC2026 BETTING SIM</h1>
+      <span>WORLD CUP 2026 — 48 TEAMS</span>
+    </div>
+    <nav>
+      <button data-view="schedule" class="active">📅 スケジュール</button>
+      <button data-view="ai">🤖 AI予想</button>
+      <button data-view="calc">💰 計算機</button>
+      <button data-view="history">📊 履歴</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= スケジュール ================= -->
+  <section id="view-schedule" class="view active">
+    <h2 class="sec">グループステージ <span class="badge gold">A〜L / 48チーム</span></h2>
+    <p class="note" style="margin-bottom:12px">スコアを入力すると勝ち点表と結果が自動更新されます。「予想する」でAI予想ページへ移動します。</p>
+    <div class="group-tabs" id="groupTabs"></div>
+    <div class="group-grid" id="groupArea"></div>
+
+    <h2 class="sec">決勝トーナメント <span class="badge red">KNOCKOUT STAGE</span></h2>
+    <p class="note" style="margin-bottom:12px">1位・2位はグループの結果から自動で反映されます（簡易方式の組み合わせ）。3位枠は手動で選択してください。スコア入力で勝者が次ラウンドへ進みます。</p>
+    <div class="card bracket-wrap">
+      <div class="bracket" id="bracketArea"></div>
+      <div class="champ" id="champArea">🏆 CHAMPION : 未定</div>
+    </div>
+  </section>
+
+  <!-- ================= AI予想 ================= -->
+  <section id="view-ai" class="view">
+    <h2 class="sec">AI マッチ予想 <span class="badge blue">AI PREDICTION</span></h2>
+    <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <label class="note">グループ</label>
+      <select id="aiGroupSel"></select>
+      <label class="note">試合</label>
+      <select id="aiMatchSel" style="flex:1;min-width:200px"></select>
+    </div>
+    <div id="aiResult"></div>
+  </section>
+
+  <!-- ================= 計算機 ================= -->
+  <section id="view-calc" class="view">
+    <h2 class="sec">ベッティング計算機 <span class="badge gold">SIMULATOR</span></h2>
+    <p class="note" style="margin-bottom:12px">※これは架空のシミュレーターです。実際の金銭を賭けるものではありません。</p>
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label class="note">グループ</label>
+        <select id="calcGroupSel"></select>
+        <label class="note">試合</label>
+        <select id="calcMatchSel" style="flex:1;min-width:200px"></select>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px">
+        <label class="note">賭け金（円）</label>
+        <input type="number" id="calcStake" value="1000" min="0" step="100" style="width:130px">
+        <span class="note">カードをタップして予想を選択 → 3パターン同時に計算されます</span>
+      </div>
+    </div>
+    <div class="calc-grid" id="calcCards"></div>
+    <div style="margin-top:16px;text-align:center">
+      <button class="btn btn-gold" id="saveBetBtn">⭐ この予想を履歴に保存</button>
+    </div>
+  </section>
+
+  <!-- ================= 履歴 ================= -->
+  <section id="view-history" class="view">
+    <h2 class="sec">予想履歴 <span class="badge red">MY BETS</span></h2>
+    <div class="stats-grid" id="histStats"></div>
+    <div class="card">
+      <div id="histList"></div>
+      <div style="margin-top:14px;text-align:right">
+        <button class="btn btn-ghost btn-sm" id="clearHistBtn">🗑 履歴をすべて削除</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  WC2026 BETTING SIM — 教育用シミュレーター / データはサンプルです。実際の賭博を推奨するものではありません。<br>
+  ※将来的に外部スポーツAPI（fetchAPI差し替え）と連携可能な構造になっています。
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   データ層
+   将来的に外部スポーツAPIに差し替えられるよう、
+   データ取得は DataSource オブジェクトに集約している。
+   （例: DataSource.getTeams を fetch() 実装に置き換えるだけでOK）
+   ============================================================ */
+
+/* --- 出場48チーム（チーム名 / FIFAランキング / グループ）※サンプルデータ --- */
+const TEAMS = [
+  // グループA
+  {name:"メキシコ",        rank:14, group:"A"},
+  {name:"韓国",            rank:22, group:"A"},
+  {name:"南アフリカ",      rank:61, group:"A"},
+  {name:"デンマーク",      rank:20, group:"A"},
+  // グループB
+  {name:"カナダ",          rank:28, group:"B"},
+  {name:"スイス",          rank:17, group:"B"},
+  {name:"カタール",        rank:53, group:"B"},
+  {name:"ガーナ",          rank:73, group:"B"},
+  // グループC
+  {name:"ブラジル",        rank:5,  group:"C"},
+  {name:"モロッコ",        rank:11, group:"C"},
+  {name:"スコットランド",  rank:38, group:"C"},
+  {name:"ハイチ",          rank:84, group:"C"},
+  // グループD
+  {name:"アメリカ",        rank:16, group:"D"},
+  {name:"オーストラリア",  rank:25, group:"D"},
+  {name:"パラグアイ",      rank:43, group:"D"},
+  {name:"イタリア",        rank:12, group:"D"},
+  // グループE
+  {name:"アルゼンチン",    rank:2,  group:"E"},
+  {name:"オーストリア",    rank:24, group:"E"},
+  {name:"アルジェリア",    rank:35, group:"E"},
+  {name:"ニュージーランド",rank:86, group:"E"},
+  // グループF
+  {name:"フランス",        rank:3,  group:"F"},
+  {name:"セネガル",        rank:18, group:"F"},
+  {name:"ウズベキスタン",  rank:57, group:"F"},
+  {name:"ヨルダン",        rank:64, group:"F"},
+  // グループG
+  {name:"スペイン",        rank:1,  group:"G"},
+  {name:"ウルグアイ",      rank:15, group:"G"},
+  {name:"エジプト",        rank:34, group:"G"},
+  {name:"カーボベルデ",    rank:68, group:"G"},
+  // グループH
+  {name:"イングランド",    rank:4,  group:"H"},
+  {name:"クロアチア",      rank:10, group:"H"},
+  {name:"チュニジア",      rank:40, group:"H"},
+  {name:"コンゴ民主共和国",rank:60, group:"H"},
+  // グループI
+  {name:"ポルトガル",      rank:6,  group:"I"},
+  {name:"日本",            rank:19, group:"I"},
+  {name:"ノルウェー",      rank:29, group:"I"},
+  {name:"ボリビア",        rank:76, group:"I"},
+  // グループJ
+  {name:"ドイツ",          rank:9,  group:"J"},
+  {name:"エクアドル",      rank:23, group:"J"},
+  {name:"コートジボワール",rank:42, group:"J"},
+  {name:"ウクライナ",      rank:27, group:"J"},
+  // グループK
+  {name:"ベルギー",        rank:8,  group:"K"},
+  {name:"イラン",          rank:21, group:"K"},
+  {name:"サウジアラビア",  rank:59, group:"K"},
+  {name:"キュラソー",      rank:82, group:"K"},
+  // グループL
+  {name:"オランダ",        rank:7,  group:"L"},
+  {name:"コロンビア",      rank:13, group:"L"},
+  {name:"パナマ",          rank:30, group:"L"},
+  {name:"スウェーデン",    rank:36, group:"L"},
+];
+
+/* --- 過去対戦データ（直近5試合・サンプル） キーは「チームA|チームB」 ---
+   result: "A"=チームA勝ち, "B"=チームB勝ち, "D"=引き分け */
+const H2H = {
+  "日本|ブラジル":[
+    {year:2025, score:"3-2", result:"A", note:"国際親善試合"},
+    {year:2022, score:"0-1", result:"B", note:"国際親善試合"},
+    {year:2017, score:"1-3", result:"B", note:"国際親善試合"},
+    {year:2014, score:"0-4", result:"B", note:"国際親善試合"},
+    {year:2013, score:"0-3", result:"B", note:"コンフェデ杯"},
+  ],
+  "日本|ドイツ":[
+    {year:2023, score:"4-1", result:"A", note:"国際親善試合"},
+    {year:2022, score:"2-1", result:"A", note:"W杯GS"},
+    {year:2006, score:"2-2", result:"D", note:"国際親善試合"},
+    {year:2004, score:"0-3", result:"B", note:"国際親善試合"},
+    {year:1997, score:"0-1", result:"B", note:"国際親善試合"},
+  ],
+  "日本|スペイン":[
+    {year:2022, score:"2-1", result:"A", note:"W杯GS"},
+    {year:2001, score:"0-1", result:"B", note:"国際親善試合"},
+  ],
+  "ブラジル|アルゼンチン":[
+    {year:2025, score:"4-1", result:"A", note:"W杯予選"},
+    {year:2023, score:"0-1", result:"B", note:"W杯予選"},
+    {year:2022, score:"0-1", result:"B", note:"W杯予選"},
+    {year:2021, score:"0-1", result:"B", note:"コパ決勝"},
+    {year:2019, score:"2-0", result:"A", note:"コパ準決勝"},
+  ],
+  "フランス|ドイツ":[
+    {year:2024, score:"0-2", result:"B", note:"国際親善試合"},
+    {year:2021, score:"1-0", result:"A", note:"EURO GS"},
+    {year:2018, score:"2-1", result:"A", note:"ネーションズL"},
+    {year:2018, score:"0-0", result:"D", note:"ネーションズL"},
+    {year:2017, score:"2-2", result:"D", note:"国際親善試合"},
+  ],
+  "スペイン|ドイツ":[
+    {year:2024, score:"2-1", result:"A", note:"EURO準々決勝"},
+    {year:2022, score:"1-1", result:"D", note:"W杯GS"},
+    {year:2020, score:"6-0", result:"A", note:"ネーションズL"},
+    {year:2020, score:"1-1", result:"D", note:"ネーションズL"},
+    {year:2018, score:"1-1", result:"D", note:"国際親善試合"},
+  ],
+  "アルゼンチン|フランス":[
+    {year:2022, score:"3-3", result:"D", note:"W杯決勝(PK勝ち)"},
+    {year:2018, score:"3-4", result:"B", note:"W杯R16"},
+    {year:2009, score:"0-2", result:"B", note:"国際親善試合"},
+    {year:2007, score:"1-0", result:"A", note:"国際親善試合"},
+  ],
+  "イングランド|ドイツ":[
+    {year:2022, score:"3-3", result:"D", note:"ネーションズL"},
+    {year:2022, score:"0-1", result:"B", note:"ネーションズL"},
+    {year:2021, score:"2-0", result:"A", note:"EURO R16"},
+    {year:2017, score:"0-0", result:"D", note:"国際親善試合"},
+    {year:2016, score:"2-3", result:"B", note:"国際親善試合"},
+  ],
+  "ポルトガル|日本":[
+    {year:2001, score:"1-1", result:"D", note:"国際親善試合"},
+  ],
+  "メキシコ|韓国":[
+    {year:2018, score:"2-1", result:"A", note:"W杯GS"},
+    {year:2014, score:"4-0", result:"A", note:"国際親善試合"},
+    {year:2006, score:"0-1", result:"B", note:"国際親善試合"},
+  ],
+};
+
+/* --- 注目選手（サンプルデータ・各チーム3名） --- */
+const PLAYERS = {
+  "日本":[
+    {name:"久保 建英", pos:"MF", desc:"切れ味鋭いドリブルと創造性。攻撃の起点"},
+    {name:"三笘 薫",   pos:"FW", desc:"1対1最強クラスのウインガー"},
+    {name:"遠藤 航",   pos:"MF", desc:"デュエル勝率の高い守備の要・キャプテン"},
+  ],
+  "ブラジル":[
+    {name:"ヴィニシウス Jr.", pos:"FW", desc:"世界最高峰の突破力を誇るエース"},
+    {name:"ロドリゴ",         pos:"FW", desc:"決定力とテクニックを兼備"},
+    {name:"アリソン",         pos:"GK", desc:"世界屈指のセービング能力"},
+  ],
+  "フランス":[
+    {name:"エムバペ",   pos:"FW", desc:"圧倒的スピードと得点力を持つ世界最高の一人"},
+    {name:"グリーズマン",pos:"MF", desc:"攻守を繋ぐ万能アタッカー"},
+    {name:"チュアメニ", pos:"MF", desc:"中盤の潰し屋兼ゲームメイカー"},
+  ],
+  "ドイツ":[
+    {name:"ムシアラ", pos:"MF", desc:"狭い局面を打開するドリブラー"},
+    {name:"ヴィルツ", pos:"MF", desc:"創造性溢れる若きファンタジスタ"},
+    {name:"キミッヒ", pos:"DF", desc:"精密なキックと戦術眼を持つ司令塔"},
+  ],
+  "スペイン":[
+    {name:"ラミン・ヤマル", pos:"FW", desc:"10代にして世界を驚かせる右ウイング"},
+    {name:"ペドリ",         pos:"MF", desc:"中盤を支配するパスマスター"},
+    {name:"ロドリ",         pos:"MF", desc:"バロンドール級のアンカー"},
+  ],
+  "アルゼンチン":[
+    {name:"メッシ",           pos:"FW", desc:"史上最高の選手。最後のW杯か"},
+    {name:"フリアン・アルバレス", pos:"FW", desc:"運動量豊富な万能ストライカー"},
+    {name:"エミリアーノ・マルティネス", pos:"GK", desc:"勝負強い守護神"},
+  ],
+  "イングランド":[
+    {name:"ベリンガム", pos:"MF", desc:"得点もできる完全無欠のMF"},
+    {name:"ケイン",     pos:"FW", desc:"歴代最多得点を誇る点取り屋"},
+    {name:"サカ",       pos:"FW", desc:"突破とチャンスメイクの右ウイング"},
+  ],
+  "ポルトガル":[
+    {name:"C・ロナウド", pos:"FW", desc:"生ける伝説。41歳で挑む最後の大舞台"},
+    {name:"B・フェルナンデス", pos:"MF", desc:"攻撃を司るキープレーヤー"},
+    {name:"ラファエル・レオン", pos:"FW", desc:"爆発的な加速力を持つ左ウイング"},
+  ],
+  "オランダ":[
+    {name:"ファン・ダイク", pos:"DF", desc:"世界最高クラスのCB・キャプテン"},
+    {name:"デ・ヨング",     pos:"MF", desc:"運ぶドリブルで中盤を制圧"},
+    {name:"ガクポ",         pos:"FW", desc:"得点感覚に優れる万能FW"},
+  ],
+  "ベルギー":[
+    {name:"デ・ブライネ", pos:"MF", desc:"世界最高のパサー"},
+    {name:"ドク",         pos:"FW", desc:"小柄ながら強烈なドリブラー"},
+    {name:"クルトワ",     pos:"GK", desc:"高さと反応を兼ね備えた守護神"},
+  ],
+  "メキシコ":[
+    {name:"サンティアゴ・ヒメネス", pos:"FW", desc:"欧州で活躍する若きエース"},
+    {name:"エドソン・アルバレス",   pos:"MF", desc:"中盤の壁となるアンカー"},
+    {name:"オチョア",               pos:"GK", desc:"W杯男と呼ばれるベテランGK"},
+  ],
+  "韓国":[
+    {name:"ソン・フンミン", pos:"FW", desc:"アジア最高峰のアタッカー"},
+    {name:"イ・ガンイン",   pos:"MF", desc:"左足のテクニシャン"},
+    {name:"キム・ミンジェ", pos:"DF", desc:"怪物と呼ばれる屈強なCB"},
+  ],
+};
+/* データがないチーム用の汎用注目選手テンプレート */
+const GENERIC_PLAYERS = [
+  {name:"エースストライカー", pos:"FW", desc:"チーム得点王。決定力に注目"},
+  {name:"司令塔",             pos:"MF", desc:"攻撃のタクトを振るうキーマン"},
+  {name:"守備のリーダー",     pos:"DF", desc:"最終ラインを統率する大黒柱"},
+];
+
+/* ============================================================
+   DataSource: データ取得の抽象化レイヤー
+   外部API連携時はこの中身を fetch() ベースに差し替える
+   ============================================================ */
+const DataSource = {
+  getTeams(){ return TEAMS; },                                  // 例: await fetch('/api/teams')
+  getH2H(a,b){
+    if(H2H[a+"|"+b]) return {list:H2H[a+"|"+b], flipped:false};
+    if(H2H[b+"|"+a]) return {list:H2H[b+"|"+a], flipped:true};
+    return null;
+  },
+  getPlayers(team){ return PLAYERS[team] || GENERIC_PLAYERS; },
+};
+
+/* ============================================================
+   ユーティリティ / 永続化（localStorage）
+   ============================================================ */
+const LS_KEYS = {results:"wc26_results", ko:"wc26_ko", injuries:"wc26_injuries", history:"wc26_history", thirds:"wc26_thirds"};
+const store = {
+  load(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } },
+  save(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
+};
+let results  = store.load(LS_KEYS.results, {});   // {matchId:[scoreA,scoreB]}
+let koScores = store.load(LS_KEYS.ko, {});        // {koId:{a,b,pk}}
+let injuries = store.load(LS_KEYS.injuries, {});  // {matchId:"テキスト"}
+let history  = store.load(LS_KEYS.history, []);   // 予想履歴の配列
+let thirds   = store.load(LS_KEYS.thirds, {});    // {T1:"チーム名",...}
+
+const yen = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const teamByName = name => TEAMS.find(t=>t.name===name);
+
+/* ============================================================
+   試合データ生成（グループステージ：各組4チーム総当たり6試合）
+   ============================================================ */
+const GROUPS = "ABCDEFGHIJKL".split("");
+const MATCH_ORDER = [[0,1],[2,3],[0,2],[1,3],[3,0],[1,2]]; // 第1節〜第3節
+const MATCHES = []; // {id, group, md(節), teamA, teamB}
+GROUPS.forEach(g=>{
+  const ts = TEAMS.filter(t=>t.group===g);
+  MATCH_ORDER.forEach((pair,i)=>{
+    MATCHES.push({
+      id:`G_${g}_${i}`, group:g, md:Math.floor(i/2)+1,
+      teamA:ts[pair[0]].name, teamB:ts[pair[1]].name,
+    });
+  });
+});
+const matchById = id => MATCHES.find(m=>m.id===id);
+
+/* ============================================================
+   AI予想エンジン
+   FIFAランキング（→レーティング換算）＋過去対戦成績から
+   勝率・予想スコアを算出する
+   ============================================================ */
+const AI = {
+  /* FIFAランキング順位をEloライクなレーティングに変換（対数スケール） */
+  rating(rank){ return 2150 - 115 * Math.log(rank + 1); },
+
+  /* 過去対戦からのレーティング補正（勝ち越し側に最大±50） */
+  h2hAdjust(a, b){
+    const h = DataSource.getH2H(a,b);
+    if(!h) return 0;
+    let pts = 0;
+    h.list.forEach(m=>{
+      const win = h.flipped ? (m.result==="B"?"A":(m.result==="A"?"B":"D")) : m.result;
+      if(win==="A") pts++; else if(win==="B") pts--;
+    });
+    return Math.max(-50, Math.min(50, pts * 12));
+  },
+
+  /* メイン：teamA vs teamB の予測を返す */
+  predict(aName, bName){
+    const a = teamByName(aName), b = teamByName(bName);
+    const adj = this.h2hAdjust(aName, bName);
+    const rA = this.rating(a.rank) + adj;
+    const rB = this.rating(b.rank) - adj;
+    const diff = rA - rB;
+
+    // 勝率（ロジスティック関数）＋引き分け率（実力差が小さいほど高い）
+    const pAraw = 1 / (1 + Math.pow(10, -diff/400));
+    const pDraw = 0.28 * Math.exp(-Math.abs(diff)/250);
+    const pA = pAraw * (1 - pDraw);
+    const pB = (1 - pAraw) * (1 - pDraw);
+
+    // 予想スコア（期待ゴール風の簡易計算）
+    let xa = Math.max(0.2, Math.min(4.2, 1.30 + diff/220));
+    let xb = Math.max(0.2, Math.min(4.2, 1.30 - diff/220));
+    let sA = Math.round(xa), sB = Math.round(xb);
+    if(sA===sB && Math.abs(pA-pB) > 0.15){ (pA>pB) ? sA++ : sB++; } // 実力差が大きいのに同点なら調整
+
+    return {
+      teamA:a, teamB:b,
+      probA:pA, probD:pDraw, probB:pB,
+      scoreA:sA, scoreB:sB,
+      h2h:DataSource.getH2H(aName,bName),
+      comment:this.comment(a,b,pA,pDraw,pB,adj),
+    };
+  },
+
+  /* 総合コメント生成 */
+  comment(a, b, pA, pD, pB, adj){
+    const fav  = pA >= pB ? a : b;
+    const dog  = pA >= pB ? b : a;
+    const gap  = Math.abs(pA - pB);
+    let c;
+    if(gap > 0.45)      c = `<b>${esc(fav.name)}</b>（FIFAランク${fav.rank}位）が圧倒的に有利。順当なら危なげなく勝ち切る展開だが、W杯の格下は侮れない。<b>${esc(dog.name)}</b>の堅守速攻と一発に注意。`;
+    else if(gap > 0.2)  c = `<b>${esc(fav.name)}</b>が有利だが、<b>${esc(dog.name)}</b>にも十分チャンスあり。先制点を奪われると試合が大きく動く。セットプレーがカギになりそうだ。`;
+    else                c = `実力は拮抗。<b>${esc(fav.name)}</b>がわずかに優勢だが、引き分け（${Math.round(pD*100)}%）も十分にあり得る大接戦。コンディションと采配が勝敗を分ける。`;
+    if(adj > 20)  c += ` なお過去の対戦成績では<b>${esc(a.name)}</b>が相性の良さを見せている。`;
+    if(adj < -20) c += ` なお過去の対戦成績では<b>${esc(b.name)}</b>が相性の良さを見せている。`;
+    return c;
+  },
+};
+
+/* ============================================================
+   グループ勝ち点表の計算
+   ============================================================ */
+function calcStandings(group){
+  const rows = {};
+  TEAMS.filter(t=>t.group===group).forEach(t=>{
+    rows[t.name] = {team:t.name, rank:t.rank, P:0, W:0, D:0, L:0, GF:0, GA:0, Pts:0};
+  });
+  MATCHES.filter(m=>m.group===group).forEach(m=>{
+    const r = results[m.id];
+    if(!r) return;
+    const [sa,sb] = r;
+    const A = rows[m.teamA], B = rows[m.teamB];
+    A.P++; B.P++; A.GF+=sa; A.GA+=sb; B.GF+=sb; B.GA+=sa;
+    if(sa>sb){A.W++;B.L++;A.Pts+=3;}
+    else if(sa<sb){B.W++;A.L++;B.Pts+=3;}
+    else {A.D++;B.D++;A.Pts++;B.Pts++;}
+  });
+  // 勝ち点 → 得失点差 → 総得点 → FIFAランクで並べ替え
+  return Object.values(rows).sort((x,y)=>
+    y.Pts-x.Pts || (y.GF-y.GA)-(x.GF-x.GA) || y.GF-x.GF || x.rank-y.rank);
+}
+/* グループ全6試合が入力済みか */
+const groupDone = g => MATCHES.filter(m=>m.group===g).every(m=>results[m.id]);
+
+/* ============================================================
+   ビュー切り替え
+   ============================================================ */
+const navBtns = document.querySelectorAll("nav button");
+function showView(name){
+  navBtns.forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
+  window.scrollTo({top:0});
+}
+navBtns.forEach(b=>b.addEventListener("click", ()=>showView(b.dataset.view)));
+
+/* ============================================================
+   機能1: スケジュール / 結果表 / 勝ち点表
+   ============================================================ */
+let currentGroup = "A";
+const groupTabs = document.getElementById("groupTabs");
+GROUPS.forEach(g=>{
+  const b = document.createElement("button");
+  b.textContent = g;
+  b.className = g===currentGroup ? "active" : "";
+  b.addEventListener("click", ()=>{
+    currentGroup = g;
+    groupTabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x.textContent===g));
+    renderGroup();
+  });
+  groupTabs.appendChild(b);
+});
+
+function renderGroup(){
+  const area = document.getElementById("groupArea");
+  const ms = MATCHES.filter(m=>m.group===currentGroup);
+  const st = calcStandings(currentGroup);
+
+  // 試合一覧カード
+  let mhtml = `<div class="card"><h2 class="sec" style="margin-top:0">GROUP ${currentGroup} 試合一覧</h2>`;
+  let lastMd = 0;
+  ms.forEach(m=>{
+    const r = results[m.id];
+    if(m.md!==lastMd){ mhtml += `<div class="note" style="margin-top:${lastMd?10:0}px"><span class="badge blue">第${m.md}節</span></div>`; lastMd = m.md; }
+    const tA = teamByName(m.teamA), tB = teamByName(m.teamB);
+    mhtml += `
+    <div class="match-row ${r?"match-done":""}">
+      <div class="match-team">${esc(m.teamA)}<span class="rk">FIFA ${tA.rank}位</span></div>
+      <div class="match-mid">
+        <input class="score-in" type="number" min="0" max="20" value="${r?r[0]:""}" placeholder="-"
+               onchange="setResult('${m.id}',0,this.value)">
+        <span style="color:var(--txt2)">-</span>
+        <input class="score-in" type="number" min="0" max="20" value="${r?r[1]:""}" placeholder="-"
+               onchange="setResult('${m.id}',1,this.value)">
+      </div>
+      <div class="match-team right">${esc(m.teamB)}<span class="rk">FIFA ${tB.rank}位</span></div>
+      <button class="btn btn-red btn-sm" onclick="gotoAI('${m.id}')">予想する</button>
+    </div>`;
+  });
+  mhtml += `</div>`;
+
+  // 勝ち点表カード
+  let shtml = `<div class="card"><h2 class="sec" style="margin-top:0">GROUP ${currentGroup} 順位表</h2>
+  <table class="standings"><tr><th>#</th><th style="text-align:left">チーム</th><th>試</th><th>勝</th><th>分</th><th>敗</th><th>得</th><th>失</th><th>差</th><th>点</th></tr>`;
+  st.forEach((r,i)=>{
+    shtml += `<tr class="${i===0?"q1":i===1?"q2":""}">
+      <td>${i+1}</td><td class="tname">${esc(r.team)}</td>
+      <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td>
+      <td>${r.GF}</td><td>${r.GA}</td><td>${r.GF-r.GA>0?"+":""}${r.GF-r.GA}</td><td class="pts">${r.Pts}</td></tr>`;
+  });
+  shtml += `</table>
+  <p class="note" style="margin-top:10px"><span class="badge gold">1位</span> <span class="badge blue">2位</span> は決勝トーナメント進出（3位は成績上位8チーム）</p></div>`;
+
+  area.innerHTML = mhtml + shtml;
+}
+
+/* スコア入力（グローバル公開：inline onchange用） */
+window.setResult = function(matchId, side, val){
+  const cur = results[matchId] || [null,null];
+  cur[side] = (val==="" ? null : Math.max(0, parseInt(val,10)||0));
+  if(cur[0]===null && cur[1]===null){ delete results[matchId]; }
+  else { cur[0]=cur[0]??0; cur[1]=cur[1]??0; results[matchId]=cur; }
+  store.save(LS_KEYS.results, results);
+  renderGroup(); renderBracket(); renderHistory(); // 結果が変わると履歴判定・トーナメントも更新
+};
+
+/* 「予想する」→ AIタブへ遷移 */
+window.gotoAI = function(matchId){
+  const m = matchById(matchId);
+  document.getElementById("aiGroupSel").value = m.group;
+  fillMatchSel("aiMatchSel", m.group, matchId);
+  renderAI();
+  showView("ai");
+};
+
+/* ============================================================
+   決勝トーナメント（ブラケット）
+   簡易方式: 各組1位・2位は自動反映 / 3位枠(T1〜T8)は手動選択
+   ============================================================ */
+/* ラウンド32の組み合わせ定義（簡易独自方式）
+   {w:"A"}=A組1位, {r:"B"}=B組2位, {t:"T1"}=3位枠 */
+const R32_DEF = [
+  [{w:"A"},{t:"T1"}], [{r:"C"},{r:"F"}],
+  [{w:"E"},{t:"T2"}], [{r:"G"},{r:"J"}],
+  [{w:"C"},{t:"T3"}], [{r:"B"},{r:"D"}],
+  [{w:"G"},{t:"T4"}], [{w:"J"},{r:"I"}],
+  [{w:"B"},{t:"T5"}], [{r:"A"},{r:"H"}],
+  [{w:"D"},{t:"T6"}], [{w:"F"},{r:"E"}],
+  [{w:"I"},{t:"T7"}], [{r:"K"},{r:"L"}],
+  [{w:"K"},{t:"T8"}], [{w:"L"},{w:"H"}],
+];
+const KO_ROUNDS = [
+  {key:"r32", label:"ROUND OF 32", n:16},
+  {key:"r16", label:"ROUND OF 16", n:8},
+  {key:"qf",  label:"準々決勝",     n:4},
+  {key:"sf",  label:"準決勝",       n:2},
+  {key:"f",   label:"決勝",         n:1},
+];
+
+/* スロット定義からチーム名を解決（未確定なら null） */
+function resolveSlot(def){
+  if(def.t) return thirds[def.t] || null;
+  const st = calcStandings(def.w || def.r);
+  if(!groupDone(def.w || def.r)) return null; // 全試合終了まで未確定
+  return def.w ? st[0].team : st[1].team;
+}
+function slotLabel(def){
+  if(def.t) return `3位枠 ${def.t}`;
+  return def.w ? `${def.w}組 1位` : `${def.r}組 2位`;
+}
+/* KO試合の勝者を返す（未確定なら null） */
+function koWinner(roundKey, idx, teamA, teamB){
+  if(!teamA || !teamB) return null;
+  const s = koScores[roundKey+"_"+idx];
+  if(!s || s.a==null || s.b==null) return null;
+  if(s.a > s.b) return teamA;
+  if(s.b > s.a) return teamB;
+  if(s.pk==="A") return teamA;
+  if(s.pk==="B") return teamB;
+  return null; // 同点でPK未選択
+}
+/* 各ラウンドの出場チームを順に解決 */
+function buildKO(){
+  const rounds = {};
+  rounds.r32 = R32_DEF.map((pair,i)=>({a:resolveSlot(pair[0]), b:resolveSlot(pair[1]), defA:pair[0], defB:pair[1]}));
+  let prevKey = "r32", prev = rounds.r32;
+  ["r16","qf","sf","f"].forEach(key=>{
+    const cur = [];
+    for(let i=0;i<prev.length;i+=2){
+      cur.push({
+        a:koWinner(prevKey, i,   prev[i].a,   prev[i].b),
+        b:koWinner(prevKey, i+1, prev[i+1].a, prev[i+1].b),
+      });
+    }
+    rounds[key] = cur; prevKey = key; prev = cur;
+  });
+  return rounds;
+}
+
+function renderBracket(){
+  const rounds = buildKO();
+  let html = "";
+  KO_ROUNDS.forEach(R=>{
+    html += `<div class="b-round"><h3>${R.label}</h3>`;
+    rounds[R.key].forEach((m,i)=>{
+      const s = koScores[R.key+"_"+i] || {};
+      const win = koWinner(R.key, i, m.a, m.b);
+      const tie = s.a!=null && s.b!=null && s.a===s.b && m.a && m.b;
+      const teamRow = (team, side, def) => {
+        let nameHtml;
+        if(def && def.t){
+          // 3位枠は常に手動選択（選択後も変更可能）
+          nameHtml = `<select onchange="setThird('${def.t}',this.value)">
+            <option value="">${slotLabel(def)}</option>
+            ${TEAMS.map(t=>`<option ${thirds[def.t]===t.name?"selected":""}>${esc(t.name)}</option>`).join("")}
+          </select>`;
+        }
+        else if(team) nameHtml = `<span>${esc(team)}</span>`;
+        else nameHtml = `<span style="color:var(--txt2)">${def?slotLabel(def):"勝者未定"}</span>`;
+        return `<div class="b-team ${win&&win===team?"winner":""}">
+          ${nameHtml}
+          <input type="number" min="0" max="20" value="${s[side]??""}" placeholder="-"
+            onchange="setKO('${R.key}',${i},'${side}',this.value)" ${m.a&&m.b?"":"disabled"}>
+        </div>`;
+      };
+      html += `<div class="b-match ${R.key==="f"?"b-final":""}">
+        ${teamRow(m.a,"a",m.defA)}
+        ${teamRow(m.b,"b",m.defB)}
+        ${tie ? `<div style="text-align:center;margin-top:4px">
+            <select onchange="setKOpk('${R.key}',${i},this.value)" style="font-size:.66rem">
+              <option value="">PK勝者を選択</option>
+              <option value="A" ${s.pk==="A"?"selected":""}>${esc(m.a)}</option>
+              <option value="B" ${s.pk==="B"?"selected":""}>${esc(m.b)}</option>
+            </select></div>` : ""}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("bracketArea").innerHTML = html;
+  const champ = koWinner("f", 0, rounds.f[0].a, rounds.f[0].b);
+  document.getElementById("champArea").textContent = "🏆 CHAMPION : " + (champ || "未定");
+}
+window.setKO = function(key, i, side, val){
+  const id = key+"_"+i;
+  const s = koScores[id] || {a:null,b:null,pk:""};
+  s[side] = val==="" ? null : Math.max(0, parseInt(val,10)||0);
+  koScores[id] = s;
+  store.save(LS_KEYS.ko, koScores);
+  renderBracket();
+};
+window.setKOpk = function(key, i, val){
+  const id = key+"_"+i;
+  const s = koScores[id] || {a:null,b:null};
+  s.pk = val;
+  koScores[id] = s;
+  store.save(LS_KEYS.ko, koScores);
+  renderBracket();
+};
+window.setThird = function(slot, team){
+  if(team) thirds[slot] = team; else delete thirds[slot];
+  store.save(LS_KEYS.thirds, thirds);
+  renderBracket();
+};
+
+/* ============================================================
+   機能2: AI予想ビュー
+   ============================================================ */
+function fillGroupSel(selId){
+  const sel = document.getElementById(selId);
+  sel.innerHTML = GROUPS.map(g=>`<option value="${g}">グループ ${g}</option>`).join("");
+}
+function fillMatchSel(selId, group, selectedId){
+  const sel = document.getElementById(selId);
+  sel.innerHTML = MATCHES.filter(m=>m.group===group)
+    .map(m=>`<option value="${m.id}" ${m.id===selectedId?"selected":""}>第${m.md}節: ${esc(m.teamA)} vs ${esc(m.teamB)}</option>`).join("");
+}
+fillGroupSel("aiGroupSel"); fillMatchSel("aiMatchSel","A");
+fillGroupSel("calcGroupSel"); fillMatchSel("calcMatchSel","A");
+
+document.getElementById("aiGroupSel").addEventListener("change", e=>{ fillMatchSel("aiMatchSel", e.target.value); renderAI(); });
+document.getElementById("aiMatchSel").addEventListener("change", renderAI);
+document.getElementById("calcGroupSel").addEventListener("change", e=>{ fillMatchSel("calcMatchSel", e.target.value); renderCalc(); });
+document.getElementById("calcMatchSel").addEventListener("change", renderCalc);
+
+function renderAI(){
+  const matchId = document.getElementById("aiMatchSel").value;
+  const m = matchById(matchId);
+  if(!m){ document.getElementById("aiResult").innerHTML = ""; return; }
+  const p = AI.predict(m.teamA, m.teamB);
+  const pa = Math.round(p.probA*100), pd = Math.round(p.probD*100), pb = 100-pa-pd;
+
+  // 過去対戦
+  let h2hHtml;
+  if(p.h2h){
+    h2hHtml = p.h2h.list.slice(0,5).map(g=>{
+      const score = p.h2h.flipped ? g.score.split("-").reverse().join("-") : g.score;
+      const res = p.h2h.flipped ? (g.result==="A"?"B":(g.result==="B"?"A":"D")) : g.result;
+      const badge = res==="A" ? `<span class="badge blue">${esc(m.teamA)} 勝ち</span>`
+                  : res==="B" ? `<span class="badge red">${esc(m.teamB)} 勝ち</span>`
+                  : `<span class="badge gold">引き分け</span>`;
+      return `<div class="h2h-item"><span>${g.year}年 <span style="color:var(--txt2)">${esc(g.note)}</span></span><span style="font-weight:800">${score}</span>${badge}</div>`;
+    }).join("");
+  } else {
+    h2hHtml = `<div class="empty">過去対戦データなし（初対戦またはデータ未登録）</div>`;
+  }
+
+  // 注目選手
+  const playerHtml = team => DataSource.getPlayers(team).map(pl=>`
+    <div class="player-card">
+      <div class="player-pos pos-${pl.pos}">${pl.pos}</div>
+      <div><div class="pname">${esc(pl.name)}</div><div class="pdesc">${esc(pl.desc)}</div></div>
+    </div>`).join("");
+
+  document.getElementById("aiResult").innerHTML = `
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div style="font-weight:900;font-size:1.05rem">${esc(m.teamA)} <span style="color:var(--txt2);font-size:.8rem">vs</span> ${esc(m.teamB)}</div>
+      <span class="badge gold">GROUP ${m.group} 第${m.md}節</span>
+    </div>
+    <div class="pred-score">${p.scoreA} - ${p.scoreB}</div>
+    <div style="text-align:center" class="note">AI予想スコア</div>
+    <div class="prob-bar">
+      <div class="prob-a" style="flex:${pa}">${esc(m.teamA)} ${pa}%</div>
+      <div class="prob-d" style="flex:${pd}">分 ${pd}%</div>
+      <div class="prob-b" style="flex:${pb}">${esc(m.teamB)} ${pb}%</div>
+    </div>
+    <div class="ai-comment">🧠 <b>AI総合コメント:</b><br>${p.comment}</div>
+    <div style="margin-top:14px;text-align:center">
+      <button class="btn btn-gold" onclick="gotoCalc('${m.id}')">💰 この試合をベット計算機で開く</button>
+    </div>
+  </div>
+  <div class="ai-grid">
+    <div class="card">
+      <h2 class="sec" style="margin-top:0">過去の対戦成績 <span class="badge blue">直近5試合</span></h2>
+      ${h2hHtml}
+    </div>
+    <div class="card">
+      <h2 class="sec" style="margin-top:0">怪我・出場停止情報 <span class="badge red">手動入力</span></h2>
+      <textarea style="width:100%;min-height:110px;resize:vertical" placeholder="例: ${esc(m.teamA)}のエースFWが負傷で欠場濃厚…"
+        onchange="setInjury('${m.id}',this.value)">${esc(injuries[m.id]||"")}</textarea>
+      <p class="note" style="margin-top:8px">入力内容は自動保存されます。予想の参考にしてください。</p>
+    </div>
+    <div class="card">
+      <h2 class="sec" style="margin-top:0">注目選手 <span class="badge blue">${esc(m.teamA)}</span></h2>
+      ${playerHtml(m.teamA)}
+    </div>
+    <div class="card">
+      <h2 class="sec" style="margin-top:0">注目選手 <span class="badge red">${esc(m.teamB)}</span></h2>
+      ${playerHtml(m.teamB)}
+    </div>
+  </div>`;
+}
+window.setInjury = function(matchId, text){
+  if(text.trim()) injuries[matchId] = text; else delete injuries[matchId];
+  store.save(LS_KEYS.injuries, injuries);
+};
+window.gotoCalc = function(matchId){
+  const m = matchById(matchId);
+  document.getElementById("calcGroupSel").value = m.group;
+  fillMatchSel("calcMatchSel", m.group, matchId);
+  renderCalc();
+  showView("calc");
+};
+
+/* ============================================================
+   機能3: ベッティング計算機
+   3択（A勝ち/引き分け/B勝ち）を同時計算し、AI勝率と
+   オッズの理論勝率(1/オッズ)を比較して お得/損 を判定
+   ============================================================ */
+let calcPick = "A";                       // 現在選択中の予想
+let calcOdds = {A:"2.10", D:"3.40", B:"3.20"}; // オッズ入力値（文字列のまま保持）
+
+function renderCalc(){
+  const matchId = document.getElementById("calcMatchSel").value;
+  const m = matchById(matchId);
+  if(!m) return;
+  const p = AI.predict(m.teamA, m.teamB);
+  const stake = Math.max(0, parseFloat(document.getElementById("calcStake").value)||0);
+  const defs = [
+    {key:"A", label:`${m.teamA} 勝ち`, prob:p.probA, cls:"blue"},
+    {key:"D", label:"引き分け",        prob:p.probD, cls:"gold"},
+    {key:"B", label:`${m.teamB} 勝ち`, prob:p.probB, cls:"red"},
+  ];
+  document.getElementById("calcCards").innerHTML = defs.map(d=>{
+    const odds = parseFloat(calcOdds[d.key])||0;
+    const payout = stake*odds, profit = payout-stake;
+    // 期待値 = AI勝率 × オッズ。1を大きく超えれば「お得」
+    const ev = d.prob*odds;
+    const verdict = odds<=0 ? {cls:"fair",txt:"オッズを入力してください"}
+      : ev>=1.08 ? {cls:"good",txt:`✨ お得！(期待値 ${ev.toFixed(2)})`}
+      : ev<=0.92 ? {cls:"bad", txt:`⚠ 割に合わない (期待値 ${ev.toFixed(2)})`}
+      : {cls:"fair",txt:`ほぼ妥当 (期待値 ${ev.toFixed(2)})`};
+    return `
+    <div class="calc-card ${calcPick===d.key?"selected":""}" onclick="pickCalc('${d.key}')">
+      <h4><span class="badge ${d.cls}">${d.key==="A"?"HOME":d.key==="B"?"AWAY":"DRAW"}</span> ${esc(d.label)}</h4>
+      <div class="calc-line"><span>AI予想勝率</span><span class="v gold">${Math.round(d.prob*100)}%</span></div>
+      <div class="calc-line"><span>オッズ</span>
+        <input type="number" step="0.01" min="1" value="${calcOdds[d.key]}"
+          onclick="event.stopPropagation()" onchange="setOdds('${d.key}',this.value)" style="width:90px"></div>
+      <div class="calc-line"><span>オッズの理論勝率</span><span class="v">${odds>0?Math.round(100/odds)+"%":"-"}</span></div>
+      <div class="calc-line"><span>獲得金額</span><span class="v">${yen(payout)}</span></div>
+      <div class="calc-line"><span>利益</span><span class="v ${profit>=0?"plus":"minus"}">${profit>=0?"+":""}${yen(profit)}</span></div>
+      <div class="verdict ${verdict.cls}">${verdict.txt}</div>
+    </div>`;
+  }).join("");
+}
+window.pickCalc = function(key){ calcPick = key; renderCalc(); };
+window.setOdds  = function(key, val){ calcOdds[key] = val; renderCalc(); };
+document.getElementById("calcStake").addEventListener("input", renderCalc);
+
+/* 予想を履歴に保存 */
+document.getElementById("saveBetBtn").addEventListener("click", ()=>{
+  const matchId = document.getElementById("calcMatchSel").value;
+  const m = matchById(matchId);
+  const odds = parseFloat(calcOdds[calcPick])||0;
+  const stake = Math.max(0, parseFloat(document.getElementById("calcStake").value)||0);
+  if(odds<1 || stake<=0){ alert("オッズ(1.00以上)と賭け金を入力してください"); return; }
+  const pickLabel = calcPick==="A" ? `${m.teamA} 勝ち` : calcPick==="B" ? `${m.teamB} 勝ち` : "引き分け";
+  history.unshift({
+    id:Date.now(), matchId, matchName:`${m.teamA} vs ${m.teamB}`, group:m.group,
+    pick:calcPick, pickLabel, odds, stake, payout:stake*odds,
+    date:new Date().toLocaleString("ja-JP"),
+  });
+  store.save(LS_KEYS.history, history);
+  renderHistory();
+  showView("history");
+});
+
+/* ============================================================
+   機能4: 予想履歴（localStorage保存 / 的中自動判定 / 統計）
+   ============================================================ */
+/* 試合結果から 1X2 のアウトカムを返す（未入力なら null） */
+function matchOutcome(matchId){
+  const r = results[matchId];
+  if(!r) return null;
+  return r[0]>r[1] ? "A" : r[0]<r[1] ? "B" : "D";
+}
+
+function renderHistory(){
+  const list = document.getElementById("histList");
+  const stats = document.getElementById("histStats");
+  let hit=0, miss=0, totalStake=0, totalReturn=0;
+
+  if(history.length===0){
+    list.innerHTML = `<div class="empty">まだ予想履歴がありません。<br>計算機タブから予想を保存してみましょう！</div>`;
+  } else {
+    list.innerHTML = history.map(h=>{
+      const out = matchOutcome(h.matchId);
+      let judge, judgeBadge;
+      if(out===null){ judge="未確定"; judgeBadge=`<span class="badge blue">⏳ 結果待ち</span>`; }
+      else if(out===h.pick){ judge="hit"; hit++; totalReturn+=h.payout; judgeBadge=`<span class="badge green">🎯 的中</span>`; }
+      else { judge="miss"; miss++; judgeBadge=`<span class="badge red">❌ 外れ</span>`; }
+      totalStake += h.stake;
+      return `
+      <div class="hist-item">
+        <div class="h-main">
+          <div class="h-match">${esc(h.matchName)} <span class="badge gold">GROUP ${h.group}</span></div>
+          <div class="h-detail">予想: <b style="color:var(--txt)">${esc(h.pickLabel)}</b> ／ オッズ ${h.odds.toFixed(2)} ／ 賭け金 ${yen(h.stake)} ／ 予想獲得 <span style="color:var(--gold)">${yen(h.payout)}</span><br>${esc(h.date)}</div>
+        </div>
+        ${judgeBadge}
+        <button class="btn btn-ghost btn-sm" onclick="delHist(${h.id})">削除</button>
+      </div>`;
+    }).join("");
+  }
+
+  const decided = hit+miss;
+  const rate = decided ? Math.round(hit/decided*100) : 0;
+  const balance = totalReturn - history.filter(h=>matchOutcome(h.matchId)!==null).reduce((s,h)=>s+h.stake,0);
+  stats.innerHTML = `
+    <div class="stat-box"><div class="num blue">${history.length}</div><div class="lbl">総予想数</div></div>
+    <div class="stat-box"><div class="num green">${hit} <span style="font-size:.8rem;color:var(--txt2)">/ ${decided}</span></div><div class="lbl">的中（確定分）</div></div>
+    <div class="stat-box"><div class="num gold">${rate}%</div><div class="lbl">的中率</div></div>
+    <div class="stat-box"><div class="num ${balance>=0?"green":""}" style="${balance<0?"color:#ff5f7e":""}">${balance>=0?"+":""}${yen(balance)}</div><div class="lbl">確定収支</div></div>`;
+}
+window.delHist = function(id){
+  history = history.filter(h=>h.id!==id);
+  store.save(LS_KEYS.history, history);
+  renderHistory();
+};
+document.getElementById("clearHistBtn").addEventListener("click", ()=>{
+  if(history.length && confirm("履歴をすべて削除しますか？")){
+    history = [];
+    store.save(LS_KEYS.history, history);
+    renderHistory();
+  }
+});
+
+/* ============================================================
+   初期描画
+   ============================================================ */
+renderGroup();
+renderBracket();
+renderAI();
+renderCalc();
+renderHistory();
+</script>
+</body>
+</html>
