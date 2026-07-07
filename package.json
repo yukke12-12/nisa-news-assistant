@@ -9,9 +9,16 @@
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "check:functions": "deno task -c supabase/functions/deno.json check",
+    "test:functions": "deno task -c supabase/functions/deno.json test",
+    "test:db": "scripts/test-db.sh",
+    "e2e": "scripts/e2e-local.sh"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "deno": "^2.9.1"
   }
 }

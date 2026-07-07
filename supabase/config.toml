@@ -1,0 +1,25 @@
+# Supabase CLI ローカル開発設定（supabase start 用）。
+# この環境で使わないキーは省略し、CLIのデフォルトに任せる。
+
+project_id = "ehontane"
+
+[db]
+port = 54322
+major_version = 15
+
+[api]
+port = 54321
+schemas = ["public", "storage"]
+
+[auth]
+site_url = "ehontane://"
+additional_redirect_urls = ["ehontane://auth-callback"]
+
+[functions.quota-check]
+verify_jwt = true
+
+[functions.generate-story]
+verify_jwt = true
+
+[functions.generate-image]
+verify_jwt = true

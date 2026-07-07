@@ -1,0 +1,13 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@^0.110.0",
+    "zod": "npm:zod@^3.25.76",
+    "postgres": "npm:postgres@^3.4.9",
+    "jose": "npm:jose@^6.2.3"
+  },
+  "tasks": {
+    "check": "deno check quota-check/index.ts generate-story/index.ts generate-image/index.ts",
+    "test": "deno test --allow-read --allow-env tests/"
+  }
+}

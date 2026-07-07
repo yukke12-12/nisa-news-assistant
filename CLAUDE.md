@@ -27,12 +27,17 @@ docs/handoff.md    … セッションをまたぐ引き継ぎ（完了・未完
 ## コマンド（ルートで実行）
 
 ```bash
-npm run lint       # 全ワークスペースのESLint
-npm run typecheck  # 全ワークスペースのtsc --noEmit
-npm test           # 全ワークスペースのjest
+npm run lint             # 全ワークスペースのESLint
+npm run typecheck        # 全ワークスペースのtsc --noEmit
+npm test                 # 全ワークスペースのjest
+npm run check:functions  # Edge Functionsのdeno check
+npm run test:functions   # Edge Functionsのdenoユニットテスト
+npm run test:db          # RLSテスト（素のPostgres16で実行。rootならsu postgres -cで）
+npm run e2e              # curl→物語生成→DB保存のE2E（要DATABASE_URL、モックプロバイダ）
 ```
 
 アプリ起動は `apps/mobile` で `npm run start`（Expo Dev Server）。
+Edge Functionsの詳細（環境変数・ローカル検証手順）は `supabase/README.md`。
 
 ## 鉄則
 

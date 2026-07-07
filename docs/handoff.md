@@ -4,6 +4,33 @@
 
 ---
 
+## 2026-07-07 Phase 1（backend / ai-pipeline / qa）
+
+### 完了
+- **マイグレーション3本**（05準拠・全7テーブル＋制約＋updated_atトリガ＋RLS＋Storageバケット＋pages Realtime）
+- **RLSテスト緑**: `scripts/test-db.sh`（素のPostgres16＋authスタブで9観点検証。なりすましINSERT・quota改ざん・anon遮断など）
+- **Edge Functions**: quota-check / generate-story / generate-image（`supabase/functions/`）
+  - 入力はzod検証、認証はJWT（JWT_SECRET設定時は署名検証）
+  - generate-story: 構造化出力＋パース失敗1回修復リトライ＋安全チェック別呼び出し（不合格は最大2回再生成）＋失敗時クレジット払い戻し
+  - generate-image: プロバイダ抽象化（Phase 1はモック）・並列4・リトライ2・モデレーション→Storage→pages更新→全完了でbook complete
+  - プロンプトは `_prompts/`（story.v1/safety.v1/styles.v1）でバージョン管理、スナップショットテストあり
+- **Denoユニットテスト19件緑**、**E2E緑**: `scripts/e2e-local.sh`（curl→物語生成→DB保存→挿絵生成、quota 402、未認証401まで検証）
+- **CI拡張**: functions（deno check/test）・db（RLSテスト）・e2e の3ジョブ追加
+- packages/shared に api.ts（関数の入出力契約ミラー）追加
+
+### 未完・注意
+- **実画像プロバイダは未実装**（Phase 3。IMAGE_PROVIDER=mock が既定。NotConfiguredImageProviderが設定漏れを検知）
+- **Claude実呼び出しは未検証**（この環境にANTHROPIC_API_KEYなし。実キーでの動作確認は `supabase functions serve`＋`STORY_PROVIDER`未設定で）
+- export-pdf はPhase 3
+- Edge FunctionsはDB直結（postgres.js）でRLSを通らないため、**新規クエリでは必ずuser_id所有チェックを書く**（ADR-0002）
+- この環境の制約: Dockerデーモンなし（supabase start不可）、jsr.io不達（node:assertラッパで代替）、`npx expo install`不可（ADR-0001）
+
+### 次の一手
+- Phase 2 開始（mobile-ui / editor-canvas 並行、06_agent_team_plan.md参照）
+  - mobile-ui: S-01〜S-06, S-09〜S-12（モックデータで全画面遷移）
+  - editor-canvas: S-07/S-08（react-native-skia、60fps計測）
+  - 依存追加時は bundledNativeModules.json のバージョン指定で（ADR-0001）
+
 ## 2026-07-07 Phase 0（architect）
 
 ### 完了
