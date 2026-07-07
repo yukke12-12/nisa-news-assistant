@@ -18,6 +18,17 @@
 - **CI拡張**: functions（deno check/test）・db（RLSテスト）・e2e の3ジョブ追加
 - packages/shared に api.ts（関数の入出力契約ミラー）追加
 
+### reviewer検収結果: **APPROVE**（Critical/Major なし。Minor 6・Nit 6）
+- 突合OK: マイグレーション=05全7テーブル一致 / パイプライン=04準拠 / contracts⇔api.tsミラー一致 / 全クエリにuser_id所有チェックあり / シークレット混入なし / 全検証（lint・typecheck・jest・deno 19件・RLS・E2E）reviewer自身の実行で緑
+- 検収後に対応済み: text_styleの型不整合（05を更新→`Partial<TextStyle>`化、Minor#4）、プロンプトファイルの生制御文字をエスケープ表記化しgitで差分レビュー可能に（Minor#5）
+
+### Phase 3までに必ず対応（reviewer持ち越し指摘）
+- **レート制限（04: 生成系 10req/min）未実装**（Minor#1）— 実プロバイダ結線前に必須
+- **ログの名前マスク処理（04）未対応**（Minor#2）— generate-storyの`console.warn(verdict.reasons)`に子どもの名前が混入し得る。Claude結線前に対応
+- **挿絵の1024px正規化・512pxサムネ未対応**（Minor#3）— ImageStoreにサムネ保存の口を足す
+- **JWT_SECRET未設定時はfail-open**（Minor#6）— 本番デプロイ手順でJWT_SECRET必須化チェックを入れる
+- 表紙画像（books.cover_image_path）の生成経路が未設計（Nit#9）— どのPhaseで作るか設計書に明記を
+
 ### 未完・注意
 - **実画像プロバイダは未実装**（Phase 3。IMAGE_PROVIDER=mock が既定。NotConfiguredImageProviderが設定漏れを検知）
 - **Claude実呼び出しは未検証**（この環境にANTHROPIC_API_KEYなし。実キーでの動作確認は `supabase functions serve`＋`STORY_PROVIDER`未設定で）

@@ -50,7 +50,7 @@ assets（素材マスタ、全ユーザー共有・読み取り専用）
 | book_id | uuid FK | on delete cascade |
 | page_number | int | 表紙=0、裏表紙=999 |
 | text | text | 本文 |
-| text_style | jsonb | フォント・サイズ・色・縦横・ふりがな |
+| text_style | jsonb | フォント・サイズ・色・縦横・ふりがな（部分指定。デフォルト`{}`、未指定キーはアプリ既定値を適用） |
 | illustration_path | text nullable | AI挿絵のStorage参照 |
 | illustration_prompt | text nullable | 再生成用 |
 | illustration_status | text | 'pending'/'generating'/'done'/'failed' |

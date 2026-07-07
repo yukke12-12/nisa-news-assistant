@@ -101,7 +101,8 @@ export interface Page {
   /** 表紙=COVER_PAGE_NUMBER、裏表紙=BACK_COVER_PAGE_NUMBER */
   page_number: number;
   text: string;
-  text_style: TextStyle;
+  /** 部分指定（DBデフォルト`{}`）。未指定キーはアプリ既定値を適用する（05準拠） */
+  text_style: Partial<TextStyle>;
   /** AI挿絵のStorage参照 */
   illustration_path: string | null;
   /** 再生成用 */
