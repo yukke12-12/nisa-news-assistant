@@ -1,3 +1,7 @@
+# Expo
+.expo/
+expo-env.d.ts
+
 # Logs
 logs
 *.log
