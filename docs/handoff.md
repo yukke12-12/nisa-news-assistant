@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-07-07 Phase 2（mobile-ui / editor-canvas / qa）
+
+### 完了
+- **全12画面（S-01〜S-12）実装、ルートは03の表と1:1**（app/配下）。全画面 loading/empty/error の3状態、色・角丸・フォントはtokens経由、タップ領域44pt以上
+- **モックデータ層**: `src/data/repository.ts`（抽象）＋ `src/data/mock/`（インメモリ実装）。Phase 3で同IFのsupabase実装に差し替え
+- **S-05プログレッシブ表示**: モックが700msごとに挿絵をdone化、react-queryポーリングで再現（Phase 3でRealtime購読へ）
+- **S-07エディタ**: Skiaキャンバス背景＋要素レイヤ。ジェスチャ（移動/ピンチ/回転）はreanimated shared value、確定時のみZustandコミット。正規化座標(0-1)、undo/redo最大50、自動保存2秒デバウンス、前面/背面・反転・複製・削除、ページ追加、背景色5色
+- **S-08素材ピッカー**: カテゴリタブ＋グリッド（モックは絵文字描画）
+- **依存追加**（ADR-0003）: zustand/react-query/skia 2.6.2/reanimated 4.5.0/worklets 0.10.0/gesture-handler/Zen Maru Gothicフォント
+- **検証緑**: lint・typecheck・jest 19件（エディタstore/モックrepo含む）・expo export（iOSバンドル4.3MB）
+
+### 未完・注意
+- **60fps実測は未実施**（実機/シミュレータが必要。実装は shared value 方式で60fps前提の構造）→ Phase 3で実機計測
+- **エディタ要素の描画は暫定**（素材PNG未配信のため絵文字/RNビュー。Skia Imageでの本描画は素材配信後=Phase 3）
+- ページ並べ替え・フォント切替/縦書き/ふりがな（F-04の残り）・S-07「さしかえ」（AI再生成0.1クレジット）はPhase 3
+- S-09の共有シート起動は実PDF生成（export-pdf）結線後
+- 認証はモック（S-12）。Supabase Auth結線はPhase 3
+
 ## 2026-07-07 Phase 1（backend / ai-pipeline / qa）
 
 ### 完了
